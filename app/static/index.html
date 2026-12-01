@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F1EA">
+<title>TablePilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F1EA; --card:#FFFDF9; --ink:#1B1815; --ink2:#5E574F; --ink3:#8F877D; --line:#E6DFD4;
+  --accent:#B83A24; --accent-soft:#F6E3DC; --ok:#2F6B4F; --ok-soft:#E1EEE6; --warn:#9A6A12; --warn-soft:#F6EBD3;
+  --sim:#5B4BB5; --sim-soft:#E9E5F8; --shadow:0 1px 2px rgba(27,24,21,.05),0 6px 24px rgba(27,24,21,.05);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#14120F; --card:#1D1A16; --ink:#F2ECE3; --ink2:#BDB4A8; --ink3:#8A8277; --line:#2E2A25;
+    --accent:#E2694F; --accent-soft:#3A221B; --ok:#7CC29C; --ok-soft:#1C2E24; --warn:#E0B25A; --warn-soft:#33291A;
+    --sim:#A99BF0; --sim-soft:#26223E; --shadow:none; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 96px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+.brand{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.02em}
+.brand span{color:var(--accent)}
+.toprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--ink2);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--accent-soft);color:var(--accent)} .pill.sim{background:var(--sim-soft);color:var(--sim);font-weight:600;letter-spacing:.04em}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:6px 6px 6px 16px;display:flex;gap:8px;align-items:center;margin-top:6px}
+.ask input{border:0;background:transparent;padding:12px 0;font-size:16px}
+.ask input:focus{outline:none}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 13px;font-weight:500;font-size:14px;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink3)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 2px 0}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--ink2);text-align:left}
+.chip:hover{border-color:var(--ink3);color:var(--ink)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin:22px 0 14px;border-bottom:1px solid var(--line);scrollbar-width:none;position:sticky;top:0;background:var(--paper);z-index:5}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:0;background:none;padding:11px 12px;font-weight:500;color:var(--ink3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs .count{font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;margin-left:4px}
+h2{font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:-.01em;margin:26px 0 10px}
+h2:first-child{margin-top:4px}
+h3{font-size:15px;margin:0}
+.sub{color:var(--ink3);font-size:13px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:6px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--ink2);font-size:13px}
+.meta .sep{color:var(--line)}
+.stat .n{font-family:var(--serif);font-size:28px;font-weight:600;letter-spacing:-.02em}
+.stat .l{color:var(--ink3);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.list > * + *{border-top:1px solid var(--line)}
+.li{padding:12px 0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.when{font-family:var(--serif);font-size:15px;min-width:92px;color:var(--ink)}
+.muted{color:var(--ink3)}
+.response{margin-top:14px}
+.response .msg{font-size:15px;line-height:1.55;padding:2px 4px 10px}
+.interp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.empty{color:var(--ink3);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+.slot{display:inline-flex;padding:5px 10px;border-radius:8px;border:1px solid var(--line);font-weight:500;font-size:13px}
+.slot.sim{border-color:var(--sim);color:var(--sim)}
+.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 11px;font-size:13px}
+.simbox{background:var(--sim-soft);color:var(--sim);border-radius:10px;padding:8px 11px;font-size:13px}
+.err{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 11px;font-size:13px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2);font-weight:500}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:end}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .hd{font-size:11px;color:var(--ink3);text-align:center;text-transform:uppercase;letter-spacing:.05em;padding:4px 0}
+.cal .day{min-height:78px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px;font-size:11px;overflow:hidden}
+.cal .day.out{opacity:.35}
+.cal .day.today{border-color:var(--accent)}
+.cal .d{font-weight:600;font-size:12px;margin-bottom:3px}
+.ev{border-radius:5px;padding:1px 5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.res{background:var(--ink);color:var(--paper)} .ev.pend{background:var(--warn-soft);color:var(--warn)} .ev.rel{background:var(--accent-soft);color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(20,18,15,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.modal .card{max-width:560px;width:100%;max-height:88vh;overflow:auto}
+@media (min-width:700px){.modal{align-items:center}}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--ink3)} .kv dd{margin:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.src a{color:var(--ink2)}
+.health-row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0}
+@media (max-width:560px){ .chips.examples{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px} .chips.examples .chip{white-space:nowrap} .kv{grid-template-columns:1fr} .kv dt{margin-top:6px} .when{min-width:70px} .brand{font-size:22px} }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/static/vendor/react.production.min.js"></script>
+<script src="/static/vendor/react-dom.production.min.js"></script>
+<script src="/static/vendor/htm.umd.js"></script>
+<script>
+const {useState, useEffect, useMemo, useCallback} = React;
+const html = htm.bind(React.createElement);
+
+// ---------------------------------------------------------------- api
+function token(){ try { return localStorage.getItem("tp_token") || ""; } catch(e){ return ""; } }
+async function api(path, opts = {}){
+  const res = await fetch(path, {...opts, headers: {"Content-Type":"application/json", "X-TablePilot-Token": token(), ...(opts.headers||{})},
+                                   body: opts.body ? JSON.stringify(opts.body) : undefined});
+  let data = null; try { data = await res.json(); } catch(e){}
+  if (!res.ok){ const d = data && data.detail; const msg = (d && (d.message || d)) || res.statusText; const e = new Error(typeof msg === "string" ? msg : JSON.stringify(msg)); e.status = res.status; throw e; }
+  return data;
+}
+
+// ---------------------------------------------------------------- formatting
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function pd(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function fDate(s){ if(!s) return ""; const d = pd(s.slice(0,10)); return `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`; }
+function fTime(t){ if(!t) return ""; let [h,m] = t.split(":").map(Number); const ap = h>=12?"PM":"AM"; h = h%12||12; return `${h}:${String(m).padStart(2,"0")} ${ap}`; }
+function fRel(iso){ if(!iso) return ""; const d = new Date(iso); const diff = (d - new Date())/60000;
+  if (Math.abs(diff) < 60) return diff>0 ? `in ${Math.round(diff)} min` : `${Math.round(-diff)} min ago`;
+  if (Math.abs(diff) < 1440) return diff>0 ? `in ${Math.round(diff/60)} h` : `${Math.round(-diff/60)} h ago`;
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}); }
+function money(n){ return n==null ? "—" : "$" + Math.round(n).toLocaleString(); }
+function todayISO(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function addDays(iso, n){ const d = pd(iso); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+
+const STATUS_LABEL = {verified:"Verified", reported:"Reported", conflicting:"Sources conflict", unknown:"Unknown", estimate:"Estimate"};
+function StatusPill({s}){ const cls = s==="verified"?"ok":s==="reported"?"":s==="conflicting"?"bad":"warn"; return html`<span class=${"pill "+cls}>${STATUS_LABEL[s]||s}</span>`; }
+function Sim(){ return html`<span class="pill sim" title="Simulated data from the test provider, not a real platform">SIMULATED</span>`; }
+
+// ---------------------------------------------------------------- shared pieces
+function ReleaseLine({r}){
+  const rel = r.release;
+  if (!rel || rel.status==="unknown") return html`<span class="muted">Release schedule unknown</span>`;
+  if (rel.status==="conflicting") return html`<span>Release: <${StatusPill} s="conflicting"/> <span class="muted">${rel.note||""}</span></span>`;
+  const when = rel.pattern==="monthly" ? `day ${rel.day_of_month}, ${rel.months_ahead} month(s) ahead` : `${rel.days_ahead} days ahead`;
+  return html`<span>Releases ${when}${rel.time ? " at "+fTime(rel.time) : " (time not published)"} <${StatusPill} s=${rel.status}/></span>`;
+}
+
+function Sources({sources}){
+  if (!sources || !sources.length) return null;
+  return html`<div class="src sub">${sources.map((s,i)=>html`<div key=${i}>• ${s.url ? html`<a href=${s.url} target="_blank" rel="noopener">${s.title}</a>` : s.title}${s.date?` (${s.date})`:""}: “${s.claim}”</div>`)}</div>`;
+}
+
+function RestaurantCard({r, onBook, onMonitor, compact}){
+  const av = r.availability;
+  return html`<div class="card flat stack">
+    <div class="row"><h3>${r.name}</h3>${r.price_pp_estimate ? html`<span class="pill" title="Estimate">~${money(r.price_pp_estimate)}/pp est.</span>` : null}</div>
+    <div class="meta">${r.neighborhood}<span class="sep">•</span>${(r.cuisines||[]).join(", ")}<span class="sep">•</span>${r.platform_label}${r.distance_km!=null ? html`<span class="sep">•</span>~${r.distance_km} km (approx.)`:null}</div>
+    ${r.reasons && r.reasons.length ? html`<div class="sub">${r.reasons.join(" · ")}</div>` : null}
+    ${!compact ? html`<div class="sub"><${ReleaseLine} r=${r}/></div>` : null}
+    ${r.release_for_date && r.release_for_date.at ? html`<div class="sub">Tables for this date ${r.release_for_date.released===false?"release":"released"} ${r.release_for_date.label}</div>` : null}
+    ${av ? html`<${Avail} av=${av} r=${r} onBook=${onBook}/>` : null}
+    ${r.per_date ? html`<div class="stack">${r.per_date.map(pdx=>html`<div class="row" key=${pdx.date}><span class="sub">${fDate(pdx.date)}${pdx.released===false?" · not released yet ("+pdx.release+")":pdx.release&&pdx.released===null?" · releases "+pdx.release:""}</span>
+        ${pdx.availability && pdx.availability.status==="checked" ? html`<span>${pdx.availability.slots.map(s=>html`<span class=${"slot "+(s.is_simulated?"sim":"")} key=${s.time}>${fTime(s.time)}</span>`)}</span>`:null}
+        ${pdx.booking_link ? html`<a class="btn sm" href=${pdx.booking_link} target="_blank" rel="noopener">Open ↗</a>`:null}</div>`)}</div>` : null}
+    <div class="row" style=${{justifyContent:"flex-start"}}>
+      ${r.booking_link ? html`<a class="btn sm primary" href=${r.booking_link} target="_blank" rel="noopener">Open on ${r.platform_label} ↗</a>` : html`<span class="sub">No booking link yet</span>`}
+      ${onMonitor ? html`<button class="btn sm" onClick=${()=>onMonitor(r)}>Monitor</button>`:null}
+      ${r.booking_url_status==="unverified" && r.booking_link ? html`<span class="sub" title="Seeded link, not yet confirmed">link unverified</span>`:null}
+    </div>
+  </div>`;
+}
+
+function Avail({av, r, onBook}){
+  if (av.status==="checked"){
+    return html`<div class="stack">${av.is_simulated ? html`<div class="simbox">SIMULATED availability from the test provider. Not real tables.</div>`:null}
+      <div class="row" style=${{justifyContent:"flex-start"}}>${av.slots.length ? av.slots.map(s=>html`<button key=${s.time} class=${"slot "+(s.is_simulated?"sim":"")} onClick=${()=>onBook && onBook(r, s)}>${fTime(s.time)}</button>`) : html`<span class="sub">No times in your window.</span>`}</div></div>`;
+  }
+  return html`<div class="sub">${av.message}</div>`;
+}
+
+// ---------------------------------------------------------------- assistant response
+function Response({resp, onBook, onMonitor}){
+  if (!resp) return null;
+  return html`<div class="response card">
+    ${resp.interpretation && resp.interpretation.length ? html`<div class="interp">${resp.interpretation.map((t,i)=>html`<span class="pill" key=${i}>${t}</span>`)}<span class="pill" title="Which engine interpreted the request">${resp.engine==="llm"?"AI assistant":"Rule parser"}</span></div>`:null}
+    <div class="msg">${resp.message}</div>
+    ${(resp.results||[]).map((res,i)=>html`<${ResultBlock} key=${i} res=${res} onBook=${onBook} onMonitor=${onMonitor}/>`)}
+  </div>`;
+}
+
+function ResultBlock({res, onBook, onMonitor}){
+  if (res.type==="search") return html`<div class="grid g2">${res.results.map(r=>html`<${RestaurantCard} key=${r.id} r=${r} onBook=${onBook} onMonitor=${onMonitor}/>`)}</div>`;
+  if (res.type==="check"){
+    const r = res.restaurant;
+    return html`<div class="stack">
+      <div class="card flat stack">
+        <div class="row"><h3>${r.name}</h3><span class="pill">${r.platform_label}</span></div>
+        <div class="sub"><${ReleaseLine} r=${r}/></div><${Sources} sources=${r.release.sources}/>
+        ${res.checks.map(c=>html`<div key=${c.date} class="stack" style=${{marginTop:6}}>
+          <div class="row"><strong>${fDate(c.date)} · party of ${res.party_size}</strong>
+            ${c.released===false ? html`<span class="pill warn">Not released yet · ${c.release}</span>` : c.released ? html`<span class="pill ok">Released</span>` : html`<span class="pill">Release timing unknown</span>`}</div>
+          <${Avail} av=${c.availability} r=${r} onBook=${(rr,s)=>onBook(r,{...s, date:c.date})}/>
+          <div class="row" style=${{justifyContent:"flex-start"}}>
+            <a class="btn sm primary" href=${c.booking_link} target="_blank" rel="noopener">Open ${fDate(c.date)} on ${r.platform_label} ↗</a>
+            ${r.capabilities.official_notify ? html`<a class="btn sm" href=${c.booking_link} target="_blank" rel="noopener">Set Notify ↗</a>`:null}
+            <button class="btn sm" onClick=${()=>onMonitor(r, c.date)}>Monitor this date</button>
+          </div></div>`)}
+      </div>
+      ${res.alternatives.length ? html`<div class="sub" style=${{marginTop:6}}>Comparable restaurants</div><div class="grid g2">${res.alternatives.map(a=>html`<${RestaurantCard} key=${a.id} r=${a} compact onMonitor=${onMonitor}/>`)}</div>`:null}
+    </div>`;
+  }
+  if (res.type==="monitor") return html`<${MonitorCard} j=${res.job}/>`;
+  if (res.type==="reservations") return html`<div class="stack">${res.reservations.map(r=>html`<${ResRow} key=${r.id} r=${r}/>`)}</div>`;
+  if (res.type==="watchlist") return html`<div class="meta">${res.restaurants.map(r=>html`<span class="pill" key=${r.id}>#${r.priority} ${r.name}</span>`)}</div>`;
+  if (res.type==="booking_request") return html`<div class="warnbox">Pending approval: open Reservations to review it.</div>`;
+  return null;
+}
+
+// ---------------------------------------------------------------- monitors
+function MonitorCard({j, onStatus}){
+  const cls = j.status==="active"?"ok":j.status==="fulfilled"?"ok":j.status==="paused"?"warn":"";
+  return html`<div class="card flat stack">
+    <div class="row"><h3>${j.label}</h3><span class=${"pill "+cls}><span class="dot"></span>${j.status}</span></div>
+    <div class="meta">${fDate(j.start_date)} – ${fDate(j.end_date)}<span class="sep">•</span>party of ${j.party_size}<span class="sep">•</span>${fTime(j.time_start)}–${fTime(j.time_end)}${j.occasion?html`<span class="sep">•</span>${j.occasion}`:null}</div>
+    ${j.status_reason ? html`<div class="sub">${j.status_reason}</div>`:null}
+    <div class="stack">${j.coverage.map(c=>html`<div class="row" key=${c.restaurant_id}><span class="sub"><strong style=${{color:"var(--ink)"}}>${c.restaurant}</strong> · ${c.how}</span>
+      ${c.how.includes("Notify") && c.notify_link ? html`<a class="btn sm" href=${c.notify_link} target="_blank" rel="noopener">Set Resy Notify ↗</a>`:null}</div>`)}</div>
+    ${j.upcoming_reminders && j.upcoming_reminders.length ? html`<div class="sub">Reminders: ${j.upcoming_reminders.slice(0,4).map(x=>`${x.restaurant} → ${fDate(x.date)} tables release ${x.release}`).join(" · ")}</div>`:null}
+    ${onStatus ? html`<div class="row" style=${{justifyContent:"flex-start"}}>
+      ${j.status==="active" ? html`<button class="btn sm" onClick=${()=>onStatus(j,"paused")}>Pause</button>`:null}
+      ${j.status==="paused" ? html`<button class="btn sm" onClick=${()=>onStatus(j,"active")}>Resume</button>`:null}
+      ${["active","paused"].includes(j.status) ? html`<button class="btn sm ghost" onClick=${()=>onStatus(j,"cancelled")}>Stop</button>`:null}
+      <span class="sub">${j.last_run_at ? "Last run "+fRel(j.last_run_at) : "Not run yet"}</span></div>`:null}
+  </div>`;
+}
+
+function MonitorForm({restaurants, prefs, preset, onDone, toast}){
+  const [ids, setIds] = useState(preset && preset.ids ? preset.ids : []);
+  const [start, setStart] = useState(preset && preset.date || todayISO());
+  const [end, setEnd] = useState(preset && preset.date || addDays(todayISO(), 13));
+  const [party, setParty] = useState(prefs.default_party_size);
+  const [ts, setTs] = useState(prefs.dinner_window_start), [te, setTe] = useState(prefs.dinner_window_end);
+  const [busy, setBusy] = useState(false);
+  const toggle = id => setIds(ids.includes(id) ? ids.filter(x=>x!==id) : [...ids, id]);
+  async function submit(){ setBusy(true);
+    try { const r = await api("/api/monitors",{method:"POST", body:{restaurant_ids:ids, start_date:start, end_date:end, party_size:+party, time_start:ts, time_end:te}});
+      toast(r.created ? "Monitoring started" : "An identical monitor is already active"); onDone && onDone(); }
+    catch(e){ toast(e.message); } finally { setBusy(false); } }
+  return html`<div class="card stack">
+    <div class="form">
+      <label class="f">From<input type="date" value=${start} onChange=${e=>setStart(e.target.value)}/></label>
+      <label class="f">To<input type="date" value=${end} onChange=${e=>setEnd(e.target.value)}/></label>
+      <label class="f">Party<input type="number" min="1" max="20" value=${party} onChange=${e=>setParty(e.target.value)}/></label>
+      <label class="f">Earliest<input type="time" value=${ts} onChange=${e=>setTs(e.target.value)}/></label>
+      <label class="f">Latest<input type="time" value=${te} onChange=${e=>setTe(e.target.value)}/></label>
+    </div>
+    <div class="sub">Restaurants</div>
+    <div class="chips" style=${{marginTop:0}}>${restaurants.map(r=>html`<button key=${r.id} class="chip" style=${ids.includes(r.id)?{background:"var(--ink)",color:"var(--paper)",borderColor:"var(--ink)"}:{}} onClick=${()=>toggle(r.id)}>${r.on_watchlist?"★ ":""}${r.name}</button>`)}</div>
+    <div><button class="btn accent" disabled=${busy||!ids.length} onClick=${submit}>Start monitoring</button></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- reservations
+function ResRow({r, actions}){
+  const cls = {confirmed:"ok", pending_approval:"warn", awaiting_manual_booking:"warn", cancelled:"", completed:"", declined:""}[r.status];
+  return html`<div class="card flat stack">
+    <div class="row"><h3>${r.restaurant}</h3><span>${r.is_simulated?html`<${Sim}/> `:null}<span class=${"pill "+cls}>${r.status.replace(/_/g," ")}</span></span></div>
+    <div class="meta">${fDate(r.date)} at ${fTime(r.time)}<span class="sep">•</span>party of ${r.party_size}<span class="sep">•</span>${r.est_total?`~${money(r.est_total)} est.`:"cost unknown"}${r.occasion?html`<span class="sep">•</span>${r.occasion}`:null}${r.confirmation_code?html`<span class="sep">•</span>#${r.confirmation_code}`:null}</div>
+    ${r.cancellation_deadline ? html`<div class="sub">Free cancellation until ${r.cancellation_deadline}</div>`:null}
+    ${actions}
+  </div>`;
+}
+
+function ApprovalModal({r, onClose, onDone, toast}){
+  const [ok, setOk] = useState(false), [busy, setBusy] = useState(false);
+  async function approve(){ setBusy(true);
+    try { const out = await api(`/api/reservations/${r.id}/approve`, {method:"POST", body:{confirm:true}});
+      if (out.status==="awaiting_manual_booking"){ toast("Approved. Finish on the booking page, then tap “I booked it”."); if (out.booking_link) window.open(out.booking_link, "_blank", "noopener"); }
+      else toast(out.is_simulated ? "Simulated booking confirmed (no real table)" : "Booked: "+out.confirmation_code);
+      onDone(); } catch(e){ toast(e.message); } finally { setBusy(false); } }
+  return html`<div class="modal" onClick=${e=>e.target===e.currentTarget&&onClose()}><div class="card stack">
+    <h2 style=${{marginTop:0}}>Review before booking</h2>
+    ${r.is_simulated ? html`<div class="simbox">SIMULATED request. Approving books nothing real.</div>`:null}
+    <dl class="kv">
+      <dt>Restaurant</dt><dd>${r.restaurant} (${r.neighborhood})</dd>
+      <dt>Date and time</dt><dd>${fDate(r.date)} at ${fTime(r.time)}</dd>
+      <dt>Party size</dt><dd>${r.party_size}</dd>
+      <dt>Estimated cost</dt><dd>${r.est_cost_pp ? `~${money(r.est_cost_pp)}/person, ~${money(r.est_total)} total (estimate)` : "Unknown"}</dd>
+      <dt>Deposit</dt><dd>${r.deposit_pp ? money(r.deposit_pp)+"/person" : "None known. Check the booking page."}</dd>
+      <dt>Cancellation</dt><dd>${r.cancellation_policy || "Unknown. Check the booking page before committing."}</dd>
+      <dt>How it books</dt><dd>${r.is_simulated ? "Simulation provider" : "No authorized booking integration for "+r.platform+": approving opens the booking page for you to finish."}</dd>
+    </dl>
+    ${(r.warnings||[]).map((w,i)=>html`<div class="warnbox" key=${i}>${w}</div>`)}
+    <label class="row" style=${{justifyContent:"flex-start",gap:8}}><input type="checkbox" style=${{width:"auto"}} checked=${ok} onChange=${e=>setOk(e.target.checked)}/> <span>I reviewed the details, fees and cancellation terms.</span></label>
+    <div class="row"><button class="btn ghost" onClick=${onClose}>Not now</button><button class="btn accent" disabled=${!ok||busy} onClick=${approve}>Approve</button></div>
+  </div></div>`;
+}
+
+function BookedModal({r, onClose, onDone, toast}){
+  const [code, setCode] = useState(""), [dl, setDl] = useState(""), [t, setT] = useState(r.time);
+  async function save(){ try { await api(`/api/reservations/${r.id}/mark-booked`, {method:"POST", body:{confirm:true, confirmation_code:code||null, cancellation_deadline: dl ? dl.replace("T"," ") : null, time:t}}); toast("Tracked. Matching monitors stopped."); onDone(); } catch(e){ toast(e.message); } }
+  return html`<div class="modal" onClick=${e=>e.target===e.currentTarget&&onClose()}><div class="card stack">
+    <h2 style=${{marginTop:0}}>I booked ${r.restaurant}</h2>
+    <div class="form"><label class="f">Time<input type="time" value=${t} onChange=${e=>setT(e.target.value)}/></label>
+      <label class="f">Confirmation #<input value=${code} onChange=${e=>setCode(e.target.value)} placeholder="optional"/></label>
+      <label class="f">Free cancellation until<input type="datetime-local" value=${dl} onChange=${e=>setDl(e.target.value)}/></label></div>
+    <div class="row"><button class="btn ghost" onClick=${onClose}>Cancel</button><button class="btn primary" onClick=${save}>Save</button></div>
+  </div></div>`;
+}
+
+function ExistingForm({restaurants, prefs, onDone, toast}){
+  const [rid, setRid] = useState(""), [d, setD] = useState(todayISO()), [t, setT] = useState("19:30"), [p, setP] = useState(prefs.default_party_size);
+  const [code, setCode] = useState(""), [dl, setDl] = useState(""), [occ, setOcc] = useState("");
+  async function save(){ try { await api("/api/reservations/existing",{method:"POST", body:{restaurant_id:+rid, date:d, time:t, party_size:+p, occasion:occ||null, confirmation_code:code||null, cancellation_deadline: dl?dl.replace("T"," "):null}}); toast("Reservation added"); onDone(); } catch(e){ toast(e.message); } }
+  return html`<details class="card"><summary><strong>+ Track a reservation you already made</strong></summary>
+    <div class="form" style=${{marginTop:12}}>
+      <label class="f">Restaurant<select value=${rid} onChange=${e=>setRid(e.target.value)}><option value="">Choose…</option>${restaurants.map(r=>html`<option key=${r.id} value=${r.id}>${r.name}</option>`)}</select></label>
+      <label class="f">Date<input type="date" value=${d} onChange=${e=>setD(e.target.value)}/></label>
+      <label class="f">Time<input type="time" value=${t} onChange=${e=>setT(e.target.value)}/></label>
+      <label class="f">Party<input type="number" value=${p} onChange=${e=>setP(e.target.value)}/></label>
+      <label class="f">Occasion<select value=${occ} onChange=${e=>setOcc(e.target.value)}><option value="">—</option>${prefs.occasions.map(o=>html`<option key=${o}>${o}</option>`)}</select></label>
+      <label class="f">Confirmation #<input value=${code} onChange=${e=>setCode(e.target.value)}/></label>
+      <label class="f">Free cancellation until<input type="datetime-local" value=${dl} onChange=${e=>setDl(e.target.value)}/></label>
+      <button class="btn primary" disabled=${!rid} onClick=${save}>Add</button>
+    </div></details>`;
+}
+
+// ---------------------------------------------------------------- calendar
+function CalendarView({toast}){
+  const [month, setMonth] = useState(todayISO().slice(0,7)), [data, setData] = useState(null);
+  useEffect(()=>{ api("/api/calendar?month="+month).then(setData).catch(e=>toast(e.message)); }, [month]);
+  const [y, m] = month.split("-").map(Number);
+  const first = new Date(y, m-1, 1), startPad = first.getDay(), days = new Date(y, m, 0).getDate();
+  const cells = []; for (let i=0;i<startPad;i++) cells.push(null); for (let d=1; d<=days; d++) cells.push(`${month}-${String(d).padStart(2,"0")}`);
+  const shift = n => { const d = new Date(y, m-1+n, 1); setMonth(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`); };
+  const t = todayISO();
+  return html`<div>
+    <div class="row"><h2 style=${{margin:0}}>${MON[m-1]} ${y}</h2><div><button class="btn sm" onClick=${()=>shift(-1)}>←</button> <button class="btn sm" onClick=${()=>shift(1)}>→</button></div></div>
+    <div class="meta" style=${{margin:"8px 0"}}><span class="ev res">Reservation</span><span class="ev pend">Pending</span><span class="ev rel">Release</span></div>
+    <div class="cal">${DOW.map(d=>html`<div class="hd" key=${d}>${d}</div>`)}
+      ${cells.map((c,i)=> c===null ? html`<div key=${"p"+i}></div>` : html`<div key=${c} class=${"day"+(c===t?" today":"")}>
+        <div class="d">${Number(c.slice(8))}</div>
+        ${data && data.reservations.filter(r=>r.date===c).map(r=>html`<div key=${"r"+r.id} class=${"ev "+(r.status==="confirmed"||r.status==="completed"?"res":"pend")} title=${r.restaurant}>${fTime(r.time).replace(":00","")} ${r.restaurant}</div>`)}
+        ${data && data.releases.filter(r=>r.date===c).map((r,j)=>html`<div key=${"x"+j} class="ev rel" title=${`${r.restaurant}: ${fDate(r.target_date)} tables`}>${r.time_known?fTime(r.time).replace(":00",""):"?"} ${r.restaurant}</div>`)}
+      </div>`)}
+    </div></div>`;
+}
+
+// ---------------------------------------------------------------- restaurant detail / editing
+function RestaurantRow({r, idx, total, onMove, onToggle, onSaved, toast}){
+  const [edit, setEdit] = useState(null);
+  const [hist, setHist] = useState({date: todayISO(), rating: 5, notes: ""});
+  async function save(body){ try { await api(`/api/restaurants/${r.id}`, {method:"PATCH", body: body || edit}); toast("Saved"); setEdit(null); onSaved(); } catch(e){ toast(e.message); } }
+  async function addHist(){ try { await api(`/api/restaurants/${r.id}/history`, {method:"POST", body:{...hist, rating:+hist.rating}}); toast("Added to dining history"); onSaved(); } catch(e){ toast(e.message); } }
+  const e = edit || {};
+  const set = (k, v) => setEdit({...e, [k]: v});
+  return html`<details class="card flat">
+    <summary><div class="row">
+      <div class="stack" style=${{gap:2}}><div class="row" style=${{justifyContent:"flex-start",gap:8}}>${r.on_watchlist?html`<span class="pill">#${r.priority}</span>`:null}<h3>${r.name}</h3>${r.profile_status==="seeded_unverified"?html`<span class="pill warn" title="Seeded from public sources; confirm details">unverified profile</span>`:null}</div>
+        <div class="meta">${r.neighborhood||"—"}<span class="sep">•</span>${(r.cuisines||[]).join(", ")}<span class="sep">•</span>${r.platform_label}<span class="sep">•</span>${r.price_pp_estimate?`~${money(r.price_pp_estimate)}/pp (${r.price_status})`:"price unknown"}</div></div>
+      <div class="row" onClick=${ev=>ev.preventDefault()}>
+        ${r.on_watchlist && onMove ? html`<button class="btn sm ghost" disabled=${idx===0} onClick=${()=>onMove(idx,-1)} aria-label="Move up">↑</button><button class="btn sm ghost" disabled=${idx===total-1} onClick=${()=>onMove(idx,1)} aria-label="Move down">↓</button>`:null}
+        <button class="btn sm" onClick=${()=>onToggle(r)}>${r.on_watchlist?"Remove":"★ Watch"}</button>
+      </div></div></summary>
+    <div class="stack" style=${{marginTop:12}}>
+      <div class="sub"><${ReleaseLine} r=${r}/></div>
+      <${Sources} sources=${r.release.sources}/>
+      ${r.booking_horizon ? html`<div class="sub">Currently bookable through ${fDate(r.booking_horizon)} (per ${r.release.status} schedule)</div>`:null}
+      <div class="sub">Cancellation: ${r.cancellation_policy || "unknown"} (${r.cancellation_status})</div>
+      <div class="sub">Platform: ${r.platform_label} (${r.platform_status})${r.platform_venue_id?` · venue id ${r.platform_venue_id}`:""} · automated checks: ${r.capabilities.automated_availability?"yes":"no"}</div>
+      <div class="sub">Last availability check: ${r.last_check_at ? fRel(r.last_check_at)+" · "+(r.last_check_status||"") : "never (no authorized source)"}</div>
+      ${r.notes ? html`<div class="sub">Notes: ${r.notes}</div>`:null}
+      ${r.history.length ? html`<div class="sub">Dining history: ${r.history.map(h=>`${fDate(h.date)}${h.rating?" ★"+h.rating:""}${h.notes?" – "+h.notes:""}`).join(" · ")}</div>`:null}
+      <div class="row" style=${{justifyContent:"flex-start"}}>
+        ${r.booking_link ? html`<a class="btn sm" href=${r.booking_link} target="_blank" rel="noopener">Open ↗</a>`:null}
+        <button class="btn sm" onClick=${()=>setEdit(edit?null:{})}>${edit?"Close editor":"Edit / verify"}</button>
+      </div>
+      ${edit ? html`<div class="card flat stack">
+        <div class="sub">Confirm the release schedule on the restaurant's page, then mark it verified.</div>
+        <div class="form">
+          <label class="f">Days ahead<input type="number" value=${e.release_days_ahead ?? r.release.days_ahead ?? ""} onChange=${ev=>set("release_days_ahead", ev.target.value===""?null:+ev.target.value)}/></label>
+          <label class="f">Release time<input type="time" value=${e.release_time ?? r.release.time ?? ""} onChange=${ev=>set("release_time", ev.target.value||null)}/></label>
+          <label class="f">Schedule status<select value=${e.release_status ?? r.release.status} onChange=${ev=>set("release_status", ev.target.value)}>${["verified","reported","conflicting","unknown"].map(s=>html`<option key=${s}>${s}</option>`)}</select></label>
+          <label class="f">Price / person<input type="number" value=${e.price_pp_estimate ?? r.price_pp_estimate ?? ""} onChange=${ev=>{ set("price_pp_estimate", ev.target.value===""?null:+ev.target.value); }}/></label>
+          <label class="f">Booking URL<input value=${e.booking_url ?? r.booking_url ?? ""} onChange=${ev=>set("booking_url", ev.target.value||null)}/></label>
+          <label class="f">Link status<select value=${e.booking_url_status ?? r.booking_url_status} onChange=${ev=>set("booking_url_status", ev.target.value)}><option>unverified</option><option>verified</option></select></label>
+          <label class="f">Cancellation policy<input value=${e.cancellation_policy ?? r.cancellation_policy ?? ""} onChange=${ev=>set("cancellation_policy", ev.target.value||null)}/></label>
+          <label class="f">Cancel fee / person<input type="number" value=${e.cancellation_fee_pp ?? r.cancellation_fee_pp ?? ""} onChange=${ev=>set("cancellation_fee_pp", ev.target.value===""?null:+ev.target.value)}/></label>
+          <label class="f">Neighborhood<input value=${e.neighborhood ?? r.neighborhood ?? ""} onChange=${ev=>set("neighborhood", ev.target.value)}/></label>
+        </div>
+        <label class="f">Personal notes<textarea rows="2" value=${e.notes ?? r.notes ?? ""} onChange=${ev=>set("notes", ev.target.value)}></textarea></label>
+        <div class="row" style=${{justifyContent:"flex-start"}}><button class="btn primary sm" onClick=${()=>{ const ch={...e}; if(ch.price_pp_estimate!=null) ch.price_status="verified"; if(ch.cancellation_policy) ch.cancellation_status="verified"; save(ch); }}>Save</button>
+          <button class="btn sm" onClick=${()=>save({...e, profile_status:"user_verified"})}>Save and mark profile verified</button></div>
+        <div class="sub" style=${{marginTop:8}}>Add a visit</div>
+        <div class="form"><label class="f">Date<input type="date" value=${hist.date} onChange=${ev=>setHist({...hist,date:ev.target.value})}/></label>
+          <label class="f">Rating<select value=${hist.rating} onChange=${ev=>setHist({...hist,rating:ev.target.value})}>${[5,4,3,2,1].map(n=>html`<option key=${n}>${n}</option>`)}</select></label>
+          <label class="f">Notes<input value=${hist.notes} onChange=${ev=>setHist({...hist,notes:ev.target.value})}/></label>
+          <button class="btn sm" onClick=${addHist}>Add visit</button></div>
+      </div>`:null}
+    </div></details>`;
+}
+
+function AddRestaurant({onDone, toast}){
+  const [url, setUrl] = useState(""), [name, setName] = useState(""), [hood, setHood] = useState(""), [cuisine, setCuisine] = useState(""), [price, setPrice] = useState(""), [city, setCity] = useState("nyc");
+  async function add(){ try { await api("/api/restaurants", {method:"POST", body:{resy_url:url||null, name:name||null, neighborhood:hood||null, city, cuisines: cuisine?cuisine.split(",").map(s=>s.trim()):[], price_pp_estimate: price?+price:null, on_watchlist:true, platform: url?"resy":"direct", booking_url: (!url && name) ? null : null}}); toast("Added to your watchlist"); setUrl(""); setName(""); onDone(); } catch(e){ toast(e.message); } }
+  return html`<details class="card"><summary><strong>+ Add a restaurant</strong> <span class="sub">paste a Resy link, or enter details</span></summary>
+    <div class="form" style=${{marginTop:12}}>
+      <label class="f" style=${{gridColumn:"1/-1"}}>Resy URL<input placeholder="https://resy.com/cities/new-york-ny/venues/…" value=${url} onChange=${e=>setUrl(e.target.value)}/></label>
+      <label class="f">Name<input value=${name} onChange=${e=>setName(e.target.value)}/></label>
+      <label class="f">City<select value=${city} onChange=${e=>setCity(e.target.value)}><option value="nyc">New York</option><option value="dc">Washington, DC</option></select></label>
+      <label class="f">Neighborhood<input value=${hood} onChange=${e=>setHood(e.target.value)}/></label>
+      <label class="f">Cuisine(s)<input value=${cuisine} onChange=${e=>setCuisine(e.target.value)} placeholder="Thai, Seafood"/></label>
+      <label class="f">~$ per person<input type="number" value=${price} onChange=${e=>setPrice(e.target.value)}/></label>
+      <button class="btn primary" disabled=${!url && !name} onClick=${add}>Add</button>
+    </div></details>`;
+}
+
+// ---------------------------------------------------------------- settings
+function Settings({st, reload, toast}){
+  const [p, setP] = useState(st.preferences);
+  const [place, setPlace] = useState({key:"", neighborhood:"", city:"nyc"});
+  useEffect(()=>setP(st.preferences), [st.preferences]);
+  const set = (k,v)=>setP({...p,[k]:v});
+  async function save(body){ try { await api("/api/preferences",{method:"PUT", body: body || p}); toast("Preferences saved"); reload(); } catch(e){ toast(e.message); } }
+  async function addPlace(){ if(!place.key||!place.neighborhood) return; const sp = {...p.saved_places, [place.key.toLowerCase()]: {label: place.key, neighborhood: place.neighborhood, city: place.city}}; await save({saved_places: sp}); setPlace({key:"",neighborhood:"",city:"nyc"}); }
+  async function delPlace(k){ const sp = {...p.saved_places}; delete sp[k]; await save({saved_places: sp}); }
+  const chans = ["email","telegram","sms","push"];
+  return html`<div>
+    <h2>Dining preferences</h2>
+    <div class="card stack">
+      <div class="form">
+        <label class="f">Primary market<select value=${p.primary_market} onChange=${e=>set("primary_market",e.target.value)}><option value="nyc">New York</option><option value="dc">Washington, DC</option></select></label>
+        <label class="f">Secondary market<select value=${p.secondary_market} onChange=${e=>set("secondary_market",e.target.value)}><option value="dc">Washington, DC</option><option value="nyc">New York</option></select></label>
+        <label class="f">Default party<input type="number" min="1" value=${p.default_party_size} onChange=${e=>set("default_party_size",+e.target.value)}/></label>
+        <label class="f">Dinner from<input type="time" value=${p.dinner_window_start} onChange=${e=>set("dinner_window_start",e.target.value)}/></label>
+        <label class="f">Dinner until<input type="time" value=${p.dinner_window_end} onChange=${e=>set("dinner_window_end",e.target.value)}/></label>
+        <label class="f">Standard $ min<input type="number" value=${p.budget_standard_min} onChange=${e=>set("budget_standard_min",+e.target.value)}/></label>
+        <label class="f">Standard $ max<input type="number" value=${p.budget_standard_max} onChange=${e=>set("budget_standard_max",+e.target.value)}/></label>
+        <label class="f">Special $ min<input type="number" value=${p.budget_special_min} onChange=${e=>set("budget_special_min",+e.target.value)}/></label>
+        <label class="f">Special $ max<input type="number" value=${p.budget_special_max} onChange=${e=>set("budget_special_max",+e.target.value)}/></label>
+        <label class="f">Max cancel fee/pp<input type="number" value=${p.max_cancellation_fee_pp} onChange=${e=>set("max_cancellation_fee_pp",+e.target.value)}/></label>
+        <label class="f">Release reminder lead (min)<input type="number" value=${p.release_reminder_lead_minutes} onChange=${e=>set("release_reminder_lead_minutes",+e.target.value)}/></label>
+      </div>
+      <label class="f">Cuisines (comma separated)<input value=${p.cuisines.join(", ")} onChange=${e=>set("cuisines", e.target.value.split(",").map(s=>s.trim()).filter(Boolean))}/></label>
+      <label class="f">Priorities<input value=${p.priorities.join(", ")} onChange=${e=>set("priorities", e.target.value.split(",").map(s=>s.trim()).filter(Boolean))}/></label>
+      <label class="f">Avoid<input value=${p.avoid.join(", ")} onChange=${e=>set("avoid", e.target.value.split(",").map(s=>s.trim()).filter(Boolean))}/></label>
+      <div class="sub">Alert channels</div>
+      <div class="chips" style=${{marginTop:0}}>${chans.map(c=>html`<label key=${c} class="chip" style=${{display:"inline-flex",gap:6,alignItems:"center"}}><input type="checkbox" style=${{width:"auto"}} checked=${p.notification_channels.includes(c)} onChange=${e=>set("notification_channels", e.target.checked?[...p.notification_channels,c]:p.notification_channels.filter(x=>x!==c))}/>${c}</label>`)}</div>
+      <label class="row" style=${{justifyContent:"flex-start",gap:8}}><input type="checkbox" style=${{width:"auto"}} checked=${p.special_budget_requires_approval} onChange=${e=>set("special_budget_requires_approval",e.target.checked)}/> Special-occasion budget needs my approval</label>
+      <label class="row" style=${{justifyContent:"flex-start",gap:8}}><input type="checkbox" style=${{width:"auto"}} checked=${p.llm_enabled} onChange=${e=>set("llm_enabled",e.target.checked)}/> Use the AI assistant for natural language (when an API key is set)</label>
+      <div><button class="btn primary" onClick=${()=>save()}>Save preferences</button></div>
+    </div>
+    <h2>Saved places</h2>
+    <div class="card stack">
+      <div class="sub">Used for requests like “near my girlfriend”. Distances use approximate neighborhood centers.</div>
+      ${Object.entries(p.saved_places).map(([k,v])=>html`<div class="row" key=${k}><span><strong>${v.label}</strong> · ${v.neighborhood} (${v.city.toUpperCase()})</span><button class="btn sm ghost" onClick=${()=>delPlace(k)}>Remove</button></div>`)}
+      <div class="form"><label class="f">Name<input value=${place.key} placeholder="girlfriend" onChange=${e=>setPlace({...place,key:e.target.value})}/></label>
+        <label class="f">Neighborhood<input value=${place.neighborhood} placeholder="West Village" onChange=${e=>setPlace({...place,neighborhood:e.target.value})}/></label>
+        <label class="f">City<select value=${place.city} onChange=${e=>setPlace({...place,city:e.target.value})}><option value="nyc">NYC</option><option value="dc">DC</option></select></label>
+        <button class="btn" onClick=${addPlace}>Add place</button></div>
+    </div>
+    <h2>Integrations</h2>
+    <div class="card list">${st.health.map(h=>html`<div class="health-row" key=${h.name}>
+      <div class="stack" style=${{gap:2}}><strong>${h.label}</strong><span class="sub">${h.detail}</span>${h.last_error?html`<span class="sub" style=${{color:"var(--accent)"}}>Last error: ${h.last_error}</span>`:null}</div>
+      <span class=${"pill "+({ok:"ok",on:"sim",degraded:"warn",down:"bad",not_configured:"",unsupported:"warn",disabled:"",off:""}[h.status]||"")}><span class="dot"></span>${h.status.replace("_"," ")}</span></div>`)}</div>
+    <div class="row" style=${{justifyContent:"flex-start",marginTop:12}}>
+      <button class="btn" onClick=${async()=>{ try{ const n = await api("/api/notifications/test",{method:"POST"}); toast(n.channels_sent.length?"Sent via "+n.channels_sent.join(", "):"Logged only: no channel configured"); reload(); }catch(e){toast(e.message);} }}>Send test alert</button>
+      <button class="btn" onClick=${async()=>{ try{ const r = await api("/api/scheduler/run",{method:"POST"}); toast(`Checked ${r.jobs||0} monitor(s): ${r.alerts||0} alert(s), ${r.reminders||0} reminder(s)`); reload(); }catch(e){toast(e.message);} }}>Run monitors now</button>
+      <span class="sub">Scheduler ${st.scheduler.running?"running":"stopped"}${st.scheduler.last_tick && st.scheduler.last_tick.at ? " · last pass "+fRel(st.scheduler.last_tick.at):""}</span>
+    </div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- app
+const TABS = [["today","Today"],["watchlist","Watchlist"],["monitors","Monitors"],["reservations","Reservations"],["calendar","Calendar"],["alerts","Alerts"],["settings","Settings"]];
+const EXAMPLES = ["Find me a table for two at Semma next Friday","Monitor Semma from December 15 through December 22","Find a romantic Thai restaurant in Brooklyn under $75 per person","Notify me if a table opens at any of my top five restaurants","Find an Indian restaurant near my girlfriend that isn't excessively expensive","Show my upcoming reservations","Find the best available date-night reservation this weekend"];
+
+function App(){
+  const [st, setSt] = useState(null), [err, setErr] = useState(null);
+  const [tab, setTab] = useState(()=>{ try { return localStorage.getItem("tp_tab") || "today"; } catch(e){ return "today"; } });
+  const [q, setQ] = useState(""), [resp, setResp] = useState(null), [thinking, setThinking] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null), [approval, setApproval] = useState(null), [booked, setBooked] = useState(null), [preset, setPreset] = useState(null);
+  const toast = useCallback(m=>{ setToastMsg(m); clearTimeout(window.__tt); window.__tt = setTimeout(()=>setToastMsg(null), 4200); }, []);
+  const load = useCallback(async()=>{ try { setSt(await api("/api/state")); setErr(null); } catch(e){ setErr(e); } }, []);
+  useEffect(()=>{ load(); const id = setInterval(load, 60000); return ()=>clearInterval(id); }, [load]);
+  useEffect(()=>{ try { localStorage.setItem("tp_tab", tab); } catch(e){} }, [tab]);
+
+  async function ask(text){ const t = (text ?? q).trim(); if(!t) return; setQ(t); setThinking(true);
+    try { setResp(await api("/api/agent/command",{method:"POST", body:{text:t}})); load(); } catch(e){ toast(e.message); } finally { setThinking(false); } }
+  async function requestBooking(r, slot){ try { const res = await api("/api/reservations/request",{method:"POST", body:{restaurant_id:r.id, date: slot.date || (resp && resp.results && resp.results[0] && resp.results[0].checks && resp.results[0].checks[0].date), time: slot.time, is_simulated: !!slot.is_simulated}}); setApproval(res); load(); } catch(e){ toast(e.message); } }
+  function monitorFrom(r, date){ setPreset({ids:[r.id], date: date || null}); setTab("monitors"); window.scrollTo({top:0, behavior:"smooth"}); }
+  async function moveWl(i, dir){ const ids = st.watchlist.map(r=>r.id); const j = i+dir; [ids[i], ids[j]] = [ids[j], ids[i]]; await api("/api/watchlist/order",{method:"POST", body:{ids}}); load(); }
+  async function toggleWl(r){ await api(`/api/restaurants/${r.id}`,{method:"PATCH", body:{on_watchlist: !r.on_watchlist}}); load(); }
+  async function setJob(j, status){ try { await api(`/api/monitors/${j.id}`,{method:"PATCH", body:{status}}); load(); } catch(e){ toast(e.message); } }
+  async function resAction(r, what){ try {
+      if (what==="decline") await api(`/api/reservations/${r.id}/decline`,{method:"POST"});
+      if (what==="cancel"){ if(!confirm(`Remove ${r.restaurant} on ${fDate(r.date)} from TablePilot? You must also cancel it on the platform.`)) return;
+        const out = await api(`/api/reservations/${r.id}/cancel`,{method:"POST", body:{confirm:true}}); toast(out.detail); }
+      load(); } catch(e){ toast(e.message); } }
+
+  if (err && err.status===401) return html`<div class="wrap"><header class="top"><div class="brand">Table<span>Pilot</span></div></header>
+    <div class="card stack"><strong>Enter your dashboard token</strong><input type="password" id="tok"/><button class="btn primary" onClick=${()=>{ try{ localStorage.setItem("tp_token", document.getElementById("tok").value); }catch(e){} location.reload(); }}>Unlock</button></div></div>`;
+  if (!st) return html`<div class="wrap"><header class="top"><div class="brand">Table<span>Pilot</span></div></header><div class="empty">${err ? "Could not reach the server: "+err.message : "Loading…"}</div></div>`;
+
+  const pending = st.reservations.filter(r=>r.status==="pending_approval");
+  const awaiting = st.reservations.filter(r=>r.status==="awaiting_manual_booking");
+  const upcoming = st.reservations.filter(r=>r.status==="confirmed" && r.date>=todayISO()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const past = st.reservations.filter(r=>["completed","cancelled","declined"].includes(r.status));
+  const active = st.monitors.filter(j=>j.status==="active"||j.status==="paused");
+  const unread = st.notifications.filter(n=>!n.read).length;
+  const bad = st.health.filter(h=>["degraded","down"].includes(h.status));
+  const counts = {reservations: pending.length + awaiting.length, alerts: unread};
+
+  return html`<div class="wrap">
+    <header class="top">
+      <div class="brand">Table<span>Pilot</span></div>
+      <div class="toprow">
+        ${st.settings.simulation_mode ? html`<${Sim}/>` : null}
+        <span class=${"pill "+(bad.length?"warn":"ok")} title="Integration health"><span class="dot"></span>${bad.length ? bad.length+" issue(s)" : st.scheduler.running ? "Monitoring on" : "Scheduler off"}</span>
+      </div>
+    </header>
+
+    <div class="ask">
+      <input placeholder="Ask TablePilot: “Find a table for two at Semma next Friday”" value=${q} onChange=${e=>setQ(e.target.value)} onKeyDown=${e=>e.key==="Enter"&&ask()} aria-label="Ask TablePilot"/>
+      <button class="btn primary" disabled=${thinking} onClick=${()=>ask()}>${thinking?"Working…":"Ask"}</button>
+    </div>
+    ${!resp ? html`<div class="chips examples">${EXAMPLES.map(x=>html`<button class="chip" key=${x} onClick=${()=>ask(x)}>${x}</button>`)}</div>` : null}
+    ${resp ? html`<div><${Response} resp=${resp} onBook=${requestBooking} onMonitor=${monitorFrom}/><div style=${{textAlign:"right",marginTop:6}}><button class="btn sm ghost" onClick=${()=>{setResp(null); setQ("");}}>Clear</button></div></div>` : null}
+
+    <nav class="tabs">${TABS.map(([k,l])=>html`<button key=${k} class=${tab===k?"on":""} onClick=${()=>setTab(k)}>${l}${counts[k]?html`<span class="count">${counts[k]}</span>`:null}</button>`)}</nav>
+
+    ${tab==="today" ? html`<div>
+      <div class="grid g4">
+        <div class="card stat"><div class="l">Upcoming</div><div class="n">${upcoming.length}</div><div class="sub">${upcoming[0] ? `${upcoming[0].restaurant}, ${fDate(upcoming[0].date)}` : "No reservations yet"}</div></div>
+        <div class="card stat"><div class="l">Monitoring</div><div class="n">${active.filter(j=>j.status==="active").length}</div><div class="sub">active job(s)</div></div>
+        <div class="card stat"><div class="l">Committed spend</div><div class="n">${money(st.spending.upcoming_total)}</div><div class="sub">upcoming, estimated</div></div>
+        <div class="card stat"><div class="l">This month</div><div class="n">${money(st.spending.this_month)}</div><div class="sub">estimated</div></div>
+      </div>
+      ${pending.length || awaiting.length ? html`<div class="warnbox" style=${{marginTop:12}}>${pending.length} request(s) need your approval and ${awaiting.length} await booking on the platform. <a href="#" onClick=${e=>{e.preventDefault(); setTab("reservations");}}>Review</a></div>`:null}
+
+      <h2>Matching availability</h2>
+      ${st.matching.length ? html`<div class="grid g2">${(showAll ? st.matching : st.matching.slice(0,6)).map(m=>html`<div class="card stack" key=${m.id}>
+          <div class="row"><h3>${m.restaurant}</h3>${m.is_simulated?html`<${Sim}/>`:html`<span class="pill ok">${m.source==="official_notification"?"Resy Notify":"Live"}</span>`}</div>
+          <div class="meta">${fDate(m.date)}<span class="sep">•</span>party of ${m.party_size}${m.est_cost_pp?html`<span class="sep">•</span>~${money(m.est_cost_pp)}/pp est.`:null}<span class="sep">•</span>seen ${fRel(m.observed_at)}</div>
+          <div class="row" style=${{justifyContent:"flex-start"}}>${m.times.length ? m.times.map(t=>html`<button key=${t} class=${"slot "+(m.is_simulated?"sim":"")} title="Request booking" onClick=${()=>requestBooking({id:m.restaurant_id},{date:m.date,time:t,is_simulated:m.is_simulated})}>${fTime(t)}</button>`) : html`<span class="sub">Time: see the Resy email</span>`}</div>
+          <div class="sub">Cancellation: ${m.cancellation_terms||"see booking page"}</div>
+          <div class="row" style=${{justifyContent:"flex-start"}}>${m.booking_link?html`<a class="btn sm primary" href=${m.booking_link} target="_blank" rel="noopener">${m.is_simulated?"Open real page":"Book"} ↗</a>`:null}<span class="sub">Tap a time to request a booking.</span></div>
+        </div>`)}</div>${st.matching.length>6 ? html`<div style=${{marginTop:8}}><button class="btn sm ghost" onClick=${()=>setShowAll(!showAll)}>${showAll?"Show fewer":`Show all ${st.matching.length}`}</button></div>`:null}` : html`<div class="empty">Nothing yet. Openings from monitors and forwarded Resy Notify emails appear here.</div>`}
+
+      <h2>Upcoming releases</h2><div class="sub" style=${{marginTop:-6,marginBottom:10}}>Releases that unlock dates you are monitoring.</div>
+      ${st.needs_verification.length ? html`<div class="warnbox" style=${{marginBottom:10}}>Release schedule needs checking for: ${st.needs_verification.map(r=>r.name).join(", ")}. No reminders are sent for these until you verify them (Watchlist → Edit / verify).</div>`:null}
+      ${st.releases.length ? html`<div class="card list">${st.releases.slice(0,12).map((r,i)=>html`<div class="li" key=${i}>
+          <div class="when">${new Date(r.release_at).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}<div class="sub">${r.time_known ? new Date(r.release_at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}) : "time n/a"}</div></div>
+          <div class="stack" style=${{flex:1,gap:2}}><strong>${r.restaurant}</strong><span class="sub">Unlocks ${fDate(r.target_date)} · <${StatusPill} s=${r.status}/></span></div>
+          ${r.booking_link?html`<a class="btn sm" href=${r.booking_link} target="_blank" rel="noopener">Open ↗</a>`:null}</div>`)}</div>`
+        : html`<div class="empty">Release reminders appear here for the dates you monitor (only for restaurants with a sourced schedule).</div>`}
+
+      <h2>Active monitors</h2>
+      ${active.length ? html`<div class="grid g2">${active.slice(0,4).map(j=>html`<${MonitorCard} key=${j.id} j=${j} onStatus=${setJob}/>`)}</div>` : html`<div class="empty">No monitors. Try “Monitor Semma from December 15 through December 22”.</div>`}
+    </div>` : null}
+
+    ${tab==="watchlist" ? html`<div>
+      <h2>Watchlist</h2><div class="sub" style=${{marginBottom:10}}>Priority order drives “my top N restaurants”. Facts marked reported or estimate come from public sources or guesses; verify them here.</div>
+      <div class="stack">${st.watchlist.map((r,i)=>html`<${RestaurantRow} key=${r.id} r=${r} idx=${i} total=${st.watchlist.length} onMove=${moveWl} onToggle=${toggleWl} onSaved=${load} toast=${toast}/>`)}</div>
+      <h2>All restaurants</h2>
+      <div style=${{marginBottom:10}}><${AddRestaurant} onDone=${load} toast=${toast}/></div>
+      <div class="stack">${st.restaurants.filter(r=>!r.on_watchlist).map(r=>html`<${RestaurantRow} key=${r.id} r=${r} onToggle=${toggleWl} onSaved=${load} toast=${toast}/>`)}</div>
+    </div>` : null}
+
+    ${tab==="monitors" ? html`<div>
+      <h2>New monitor</h2>
+      <${MonitorForm} key=${JSON.stringify(preset)} restaurants=${[...st.watchlist, ...st.restaurants.filter(r=>!r.on_watchlist)]} prefs=${st.preferences} preset=${preset} onDone=${()=>{setPreset(null); load();}} toast=${toast}/>
+      <div class="sub" style=${{marginTop:8}}>Resy and Tock cannot be checked automatically under their terms. For those, TablePilot sends release reminders and turns your forwarded Resy Notify emails into alerts; set a Notify on Resy for each date.</div>
+      <h2>Jobs</h2>
+      ${st.monitors.length ? html`<div class="grid g2">${st.monitors.map(j=>html`<${MonitorCard} key=${j.id} j=${j} onStatus=${setJob}/>`)}</div>` : html`<div class="empty">No monitors yet.</div>`}
+    </div>` : null}
+
+    ${tab==="reservations" ? html`<div>
+      ${pending.length ? html`<h2>Needs your approval</h2><div class="stack">${pending.map(r=>html`<${ResRow} key=${r.id} r=${r} actions=${html`<div class="stack">${r.warnings.map((w,i)=>html`<div class="warnbox" key=${i}>${w}</div>`)}<div class="row" style=${{justifyContent:"flex-start"}}><button class="btn accent sm" onClick=${()=>setApproval(r)}>Review and approve</button><button class="btn sm ghost" onClick=${()=>resAction(r,"decline")}>Decline</button></div></div>`}/>`)}</div>`:null}
+      ${awaiting.length ? html`<h2>Finish booking</h2><div class="stack">${awaiting.map(r=>html`<${ResRow} key=${r.id} r=${r} actions=${html`<div class="row" style=${{justifyContent:"flex-start"}}>${r.booking_url?html`<a class="btn sm primary" href=${r.booking_url} target="_blank" rel="noopener">Open booking page ↗</a>`:null}<button class="btn sm" onClick=${()=>setBooked(r)}>I booked it</button><button class="btn sm ghost" onClick=${()=>resAction(r,"decline")}>Didn't book</button></div>`}/>`)}</div>`:null}
+      <h2>Upcoming</h2>
+      ${upcoming.length ? html`<div class="stack">${upcoming.map(r=>html`<${ResRow} key=${r.id} r=${r} actions=${html`<div class="row" style=${{justifyContent:"flex-start"}}>${r.booking_url?html`<a class="btn sm" href=${r.booking_url} target="_blank" rel="noopener">Manage ↗</a>`:null}<button class="btn sm ghost" onClick=${()=>resAction(r,"cancel")}>Cancel…</button></div>`}/>`)}</div>` : html`<div class="empty">No confirmed reservations.</div>`}
+      <div style=${{marginTop:12}}><${ExistingForm} restaurants=${st.restaurants} prefs=${st.preferences} onDone=${load} toast=${toast}/></div>
+      <h2>Spending estimate</h2>
+      <div class="card stack"><div class="sub">${st.spending.note}</div>${Object.entries(st.spending.by_month).map(([m,v])=>html`<div class="row" key=${m}><span>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</span><strong>${money(v)}</strong></div>`)}${!Object.keys(st.spending.by_month).length?html`<div class="sub">Nothing yet.</div>`:null}</div>
+      ${past.length ? html`<h2>History</h2><div class="stack">${past.slice(0,10).map(r=>html`<${ResRow} key=${r.id} r=${r}/>`)}</div>`:null}
+    </div>` : null}
+
+    ${tab==="calendar" ? html`<${CalendarView} toast=${toast}/>` : null}
+
+    ${tab==="alerts" ? html`<div>
+      <h2>Notification history</h2>
+      ${st.notifications.length ? html`<div class="card list">${st.notifications.map(n=>html`<div class="li" key=${n.id} style=${{opacity:n.read?.7:1}}>
+        <div class="stack" style=${{gap:3,flex:1,minWidth:0}}>
+          <div class="row" style=${{justifyContent:"flex-start",gap:8}}>${n.is_simulated?html`<${Sim}/>`:null}<span class="pill">${n.kind.replace(/_/g," ")}</span><strong>${n.title.replace("[SIMULATED] ","")}</strong></div>
+          <div class="sub" style=${{whiteSpace:"pre-line"}}>${n.body}</div>
+          <div class="sub">${fRel(n.created_at)} · ${n.channels_sent.length ? "sent via "+n.channels_sent.join(", ") : "dashboard only"}${Object.keys(n.channel_errors||{}).length ? " · "+Object.entries(n.channel_errors).map(([k,v])=>k==="_"?v:`${k}: ${v}`).join("; ") : ""}</div>
+        </div>
+        <div class="stack">${n.booking_link?html`<a class="btn sm" href=${n.booking_link} target="_blank" rel="noopener">Open ↗</a>`:null}${!n.read?html`<button class="btn sm ghost" onClick=${async()=>{await api(`/api/notifications/${n.id}/read`,{method:"POST"}); load();}}>Mark read</button>`:null}</div>
+      </div>`)}</div>` : html`<div class="empty">No notifications yet.</div>`}
+    </div>` : null}
+
+    ${tab==="settings" ? html`<${Settings} st=${st} reload=${load} toast=${toast}/>` : null}
+
+    ${approval ? html`<${ApprovalModal} r=${approval} onClose=${()=>setApproval(null)} onDone=${()=>{setApproval(null); load();}} toast=${toast}/>`:null}
+    ${booked ? html`<${BookedModal} r=${booked} onClose=${()=>setBooked(null)} onDone=${()=>{setBooked(null); load();}} toast=${toast}/>`:null}
+    ${toastMsg ? html`<div class="toast" role="status">${toastMsg}</div>`:null}
+  </div>`;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script>
+</body>
+</html>

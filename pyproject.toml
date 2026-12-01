@@ -1,0 +1,11 @@
+[project]
+name = "tablepilot"
+version = "1.0.0"
+description = "Personal restaurant reservation concierge"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

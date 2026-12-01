@@ -1,0 +1,13 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+SQLAlchemy==2.1.9
+APScheduler==3.11.3
+pydantic==2.13.5
+httpx==0.29.0
+anthropic==2.15.0
+icalendar==7.3.2
+recurring-ical-events==3.8.2
+python-dateutil==2.9.0.post0
+tzdata==2026.6
+# PostgreSQL (optional): uncomment and set DATABASE_URL=postgresql+psycopg://user:pass@host/db
+# psycopg[binary]==3.2.10

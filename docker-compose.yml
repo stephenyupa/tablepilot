@@ -1,0 +1,27 @@
+services:
+  tablepilot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - tablepilot-data:/app/data
+
+  # Optional: PostgreSQL instead of SQLite.
+  # 1) uncomment psycopg in requirements.txt  2) set DATABASE_URL in .env to
+  #    postgresql+psycopg://tablepilot:tablepilot@db:5432/tablepilot  3) docker compose --profile postgres up -d
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tablepilot
+      POSTGRES_PASSWORD: tablepilot
+      POSTGRES_DB: tablepilot
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+volumes:
+  tablepilot-data:
+  pg-data:
